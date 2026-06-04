@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Whitelist Check</title>
+  <style>
+    body { background: #0d0d0d; color: white; font-family: sans-serif;
+           display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+    .box { text-align: center; padding: 40px; border: 1px solid #333; border-radius: 12px; }
+    .approved { color: #00ff88; }
+    .denied   { color: #ff4444; }
+    .pending  { color: #aaaaaa; }
+  </style>
+</head>
+<body>
+<div class="box">
+  <h2 id="status" class="pending">Checking...</h2>
+  <p id="hwid"></p>
+</div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const hwid   = params.get("HWID");
+  const WHITELIST = "https://raw.githubusercontent.com/Hrjrururur5/whitelist.txt/main/whitelist.txt";
+
+  document.getElementById("hwid").textContent = hwid ? "HWID: " + hwid : "No HWID provided";
+
+  if (!hwid) {
+    document.getElementById("status").textContent = "No HWID provided";
+    document.getElementById("status").className   = "denied";
+  } else {
+    fetch(WHITELIST)
+      .then(r => r.text())
+      .then(text => {
+        const list = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const ok   = list.includes(hwid);
+        document.getElementById("status").textContent = ok ? "✓ Approved" : "✗ Not Whitelisted";
+        document.getElementById("status").className   = ok ? "approved" : "denied";
+      })
+      .catch(() => {
+        document.getElementById("status").textContent = "Error checking whitelist";
+        document.getElementById("status").className   = "denied";
+      });
+  }
+</script>
+</body>
+</html>
